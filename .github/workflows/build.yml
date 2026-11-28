@@ -1,0 +1,30 @@
+name: Build Music EXE
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish Music
+        env:
+          MUSIC_LICENSE_SERVER: ${{ vars.MUSIC_LICENSE_SERVER }}
+        shell: pwsh
+        run: |
+          $endpoint = $env:MUSIC_LICENSE_SERVER -as [uri]
+          if (!$endpoint -or !$endpoint.IsAbsoluteUri -or $endpoint.Scheme -ne 'https' -or $endpoint.IsLoopback -or $endpoint.UserInfo -or $endpoint.Query -or $endpoint.Fragment) {
+            throw 'Set the MUSIC_LICENSE_SERVER repository variable to the public HTTPS server URL.'
+          }
+          dotnet publish Music.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o publish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Music-Windows-x64
+          path: publish/
+          if-no-files-found: error
