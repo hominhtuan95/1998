@@ -1,0 +1,8 @@
+**/private.pem
+**/bin/
+**/obj/
+publish/
+.env
+.env.*
+*.sqlite3*
+__pycache__/
